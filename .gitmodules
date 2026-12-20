@@ -1,0 +1,4 @@
+[submodule "upstream/flac"]
+	path = upstream/flac
+	url = https://github.com/xiph/flac
+	shallow = true
