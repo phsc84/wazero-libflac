@@ -28,20 +28,20 @@ rm -rf "$WORK" "$OUT"
 mkdir -p "$WORK" "$OUT"
 
 echo "== copy upstream and apply patches"
-git -C "$ROOT/upstream/flac" archive --format=tar HEAD | tar -x -C "$WORK" --one-top-level=flac
+git -C "$ROOT/upstream/flac" archive --format=tar HEAD | tar -x -C "$WORK" --one-top-level=src
 for p in "$ROOT"/patches/*.patch; do
   [ -e "$p" ] || continue
   echo "   $(basename "$p")"
-  patch -d "$WORK/flac" -p1 --forward --batch --quiet < "$p"
+  patch -d "$WORK/src" -p1 --forward --batch --quiet < "$p"
 done
 
 echo "== compile and link libflac.wasm (reactor)"
 files=()
-for s in $SOURCES; do files+=("$WORK/flac/src/libFLAC/$s.c"); done
+for s in $SOURCES; do files+=("$WORK/src/src/libFLAC/$s.c"); done
 "$CC" --target=wasm32-wasip1 $CFLAGS_COMMON \
   -mexec-model=reactor \
   -DHAVE_CONFIG_H -DFLAC__NO_DLL -DNDEBUG \
-  -I "$ROOT/build" -I "$WORK/flac/include" -I "$WORK/flac/src/libFLAC/include" -I "$ROOT/shim" \
+  -I "$ROOT/build" -I "$WORK/src/include" -I "$WORK/src/src/libFLAC/include" -I "$ROOT/shim" \
   -Wno-unused-command-line-argument \
   "$ROOT/shim/flac_shim.c" "${files[@]}" \
   -Wl,--gc-sections -Wl,--strip-all \
@@ -51,7 +51,7 @@ echo "== VERSION and SHA256SUMS"
 {
   echo "upstream: libFLAC $(sed -n 's/^tag=//p' "$ROOT/UPSTREAM.env") ($(git -C "$ROOT/upstream/flac" rev-parse HEAD))"
   echo "fork: $(git -C "$ROOT" describe --tags --always --dirty 2>/dev/null || echo unknown) ($(git -C "$ROOT" rev-parse --verify -q HEAD || echo none))"
-  echo "toolchain: $(head -1 "$WASI_SDK/VERSION" | sed 's/^/wasi-sdk /')"
+  echo "toolchain: wasi-sdk $(head -1 "$WASI_SDK/VERSION")"
   echo "flags: $CFLAGS_COMMON, wasm32-wasip1, reactor, decoder only"
   echo "patches: $(ls "$ROOT"/patches/*.patch 2>/dev/null | wc -l)"
 } > "$OUT/VERSION"
