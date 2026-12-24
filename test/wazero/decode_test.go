@@ -10,8 +10,6 @@ package wazero
 import (
 	"bytes"
 	"encoding/binary"
-	"errors"
-	"io"
 	"math"
 	"math/rand/v2"
 	"os"
@@ -21,6 +19,8 @@ import (
 	"testing"
 	"time"
 )
+
+const wasmFile = "libflac.wasm"
 
 // signal makes interleaved test samples: a sine per channel plus noise.
 func signal(frames, channels, bps int, seed uint64) []int32 {
@@ -104,17 +104,6 @@ func TestDamaged(t *testing.T) {
 	if res, err := decode(t, bytes.NewReader(stream[:len(stream)/2])); err != nil || res.md5 == md5OK {
 		t.Errorf("truncated: md5 %d, %v", res.md5, err)
 	}
-}
-
-// failingReader returns data, then an error (a cancel in DeskSafe).
-type failingReader struct{ r io.Reader }
-
-func (f *failingReader) Read(b []byte) (int, error) {
-	n, err := f.r.Read(b)
-	if err == io.EOF || n == 0 {
-		return 0, errors.New("cancelled")
-	}
-	return n, nil
 }
 
 func TestAbort(t *testing.T) {

@@ -24,7 +24,8 @@
 upstream/flac   upstream source, git submodule pinned to a release tag
 patches/        numbered patches, each starting with why it is needed (none yet)
 shim/           flac_shim.h/.c: the interface DeskSafe calls
-build/          build.sh, config.h, Dockerfile (pinned wasi-sdk), docker-build.sh
+build/          build.sh, common.sh (the same in all wazero forks), config.h, docker-build.sh,
+                Dockerfile (pinned wasi-sdk)
 test/wazero/    streams decoded in wazero (Go module) against the encoded samples
 UPSTREAM.env    tracked upstream: repo, tag, commit, tag pattern
 ```
