@@ -28,7 +28,8 @@ rm -rf "$WORK" "$OUT"
 mkdir -p "$WORK" "$OUT"
 
 echo "== copy upstream and apply patches"
-git -C "$ROOT/upstream/flac" archive --format=tar HEAD | tar -x -C "$WORK" --one-top-level=src
+mkdir "$WORK/src"
+git -C "$ROOT/upstream/flac" archive --format=tar HEAD | tar -x -C "$WORK/src"
 for p in "$ROOT"/patches/*.patch; do
   [ -e "$p" ] || continue
   echo "   $(basename "$p")"
