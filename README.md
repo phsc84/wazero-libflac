@@ -10,9 +10,10 @@
 | Toolchain | wasi-sdk 34 (`wasm32-wasip1`, WASI reactor), no compiler fork |
 | setjmp/longjmp | Not used by libFLAC: no exception handling, no threads, no SIMD |
 | Stripped to | The stream decoder (11 of libFLAC's source files) and a small C interface ([`shim/`](shim), ABI 1); no encoder, no Ogg, no metadata editing, no tools |
-| Patches | 0 |
+| Patches | 0 ([`patches/`](patches)) |
 | Module size | About 65 KB |
-| Verified | In wazero v1.12.0 ([`test/`](test)): streams with known samples (16 and 24 bit, mono to 5.1) decode exactly; MD5 checked (match, mismatch, none); damaged frames counted; garbage, truncated and aborted streams handled. In CI also the output of the `flac` command at levels 0, 5 and 8, with the decoding speed |
+| Verified | In wazero v1.12.0 ([`test/wazero`](test/wazero)): streams with known samples (16 and 24 bit, mono to 5.1) decode exactly; MD5 checked (match, mismatch, none); damaged frames counted; garbage, truncated and aborted streams handled. In CI also the output of the `flac` command at levels 0, 5 and 8 |
+| Speed | 1 h of CD-quality FLAC in about 14–17 s in wazero, on a GitHub runner |
 | Reproducible | Two builds give the same SHA-256 (checked in CI) |
 
 **Runtime requirement:** none beyond wazero's core features.
@@ -21,10 +22,10 @@
 
 ```
 upstream/flac   upstream source, git submodule pinned to a release tag
-patches/        numbered patches, each starting with why it is needed (none so far)
+patches/        numbered patches, each starting with why it is needed (none yet)
 shim/           flac_shim.h/.c: the interface DeskSafe calls
 build/          build.sh, config.h, Dockerfile (pinned wasi-sdk), docker-build.sh
-test/           streams decoded in wazero (Go) against the encoded samples
+test/wazero/    streams decoded in wazero (Go module) against the encoded samples
 UPSTREAM.env    tracked upstream: repo, tag, commit, tag pattern
 ```
 
@@ -46,7 +47,7 @@ The module needs no file system, environment or arguments. In wazero, provide `e
 git clone --recurse-submodules https://github.com/phsc84/wazero-libflac
 cd wazero-libflac
 build/docker-build.sh               # or: WASI_SDK=/path/to/wasi-sdk build/build.sh
-cd test && go test ./...
+cd test/wazero && go test ./...
 ```
 
 A build takes a few seconds. Output: `out/libflac.wasm`, `out/VERSION`, `out/SHA256SUMS`.
@@ -57,7 +58,11 @@ A release `v*` publishes `libflac.wasm`, `VERSION` and `SHA256SUMS`. Push a tag,
 
 ## Updates
 
-`.github/workflows/upstream-check.yml` runs weekly: a newer libFLAC release, or an advisory on OSV.dev for the pinned commit, opens an issue (DeskSafe SPEC-thirdparty TP-10). Dependabot keeps wazero, the GitHub Actions and the build container's base image up to date. To update: move the submodule to the new tag, update `UPSTREAM.env`, check `build/config.h` and the source list against the new release, build, test, release, then update DeskSafe.
+A weekly workflow (`.github/workflows/upstream-check.yml`) opens an issue when libFLAC has a newer release or when [OSV.dev](https://osv.dev) lists an advisory for the pinned commit. Dependabot keeps the GitHub Actions, the Go test module and the build image up to date. To update libFLAC: move the submodule to the new tag, update `UPSTREAM.env`, check `build/config.h` and the source list against the new release, check that every patch is still needed, build, test, create a release.
+
+## Credit
+
+None taken over: the build, the shim and the tests are written for this repository.
 
 ## Licence
 

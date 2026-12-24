@@ -1,4 +1,4 @@
-package test
+package wazero
 
 import (
 	"crypto/md5"
@@ -109,11 +109,11 @@ func encodeFLAC(samples []int32, channels, bps, rate, blockSize int, md5sum bool
 	for f, start := uint64(0), 0; start < frames; f, start = f+1, start+blockSize {
 		n := min(blockSize, frames-start)
 		w := &bitWriter{}
-		w.bits(0xFFF8, 16)                // sync, fixed block size
-		w.bits(0x7, 4)                    // block size: 16 bits at the end of the header
-		w.bits(0, 4)                      // sample rate from STREAMINFO
-		w.bits(uint64(channels-1), 4)     // independent channels
-		w.bits(0, 3)                      // bits per sample from STREAMINFO
+		w.bits(0xFFF8, 16)            // sync, fixed block size
+		w.bits(0x7, 4)                // block size: 16 bits at the end of the header
+		w.bits(0, 4)                  // sample rate from STREAMINFO
+		w.bits(uint64(channels-1), 4) // independent channels
+		w.bits(0, 3)                  // bits per sample from STREAMINFO
 		w.bits(0, 1)
 		w.buf = append(w.buf, utf8Num(f)...)
 		w.bits(uint64(n-1), 16)
